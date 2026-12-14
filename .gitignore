@@ -1,0 +1,19 @@
+.DS_Store
+.build/
+.build-ios/
+build/
+DerivedData/
+xcuserdata/
+.venv/
+__pycache__/
+*.ipa
+# data stays out of git
+recordings/
+datasets/raw/
+datasets/combined/
+health_export/
+analysis/reference/
+analysis/cache/
+analysis/*.joblib
+*.npz
+*.pkl

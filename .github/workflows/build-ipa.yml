@@ -1,0 +1,48 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "WhoopGymApp/**"
+      - "whoop-recorder/Vendor/**"
+      - ".github/workflows/build-ipa.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build app (no code signing)
+        run: |
+          xcodebuild \
+            -project WhoopGymApp/WhoopGym.xcodeproj \
+            -scheme WhoopGym \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package as IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/WhoopGym.app Payload/
+          zip -qry WhoopGym-unsigned.ipa Payload
+          ls -la WhoopGym-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WhoopGym-unsigned-ipa
+          path: WhoopGym-unsigned.ipa
+          retention-days: 30
