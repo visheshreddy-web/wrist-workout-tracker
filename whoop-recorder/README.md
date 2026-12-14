@@ -12,7 +12,7 @@ calls `startImuStreaming()` and writes every sample to CSV.
 ## Run
 ```
 swift build -c release
-.build/release/whoop-recorder            # writes to ./recordings/
+.build/release/whoop-recorder --band 1234   # last digits of your band name; writes to ./recordings/
 ```
 - The first run asks for Bluetooth permission for Terminal: allow it.
 - WhoopBLE expects the band to be bonded with the OS. If it connects but nothing streams,

@@ -118,7 +118,7 @@ func log(_ s: String) {
 struct WhoopRecorderMain {
     static func main() async {
         // Usage: whoop-recorder [--band 1234] [--out recordings]
-        var bandFilter = "1234"
+        var bandFilter = ""
         var historyTest = false
         var imuHistorical = false
         var outPath = FileManager.default.currentDirectoryPath + "/recordings"
@@ -132,6 +132,9 @@ struct WhoopRecorderMain {
             case "--clear-history": historyTest = true; HistoryProbe.acknowledge = true
             default: log("Unknown option \(a). Usage: whoop-recorder [--band 1234] [--out dir] [--history-test] [--clear-history]"); exit(2)
             }
+        }
+        if bandFilter.isEmpty {
+            log("Pass --band with the last digits of your band's Bluetooth name (it advertises as \"W 5C00…\")."); exit(2)
         }
         let outDir = URL(fileURLWithPath: outPath)
         let recorder: SessionRecorder
