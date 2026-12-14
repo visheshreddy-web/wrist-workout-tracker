@@ -16,6 +16,7 @@ final class RecorderModel: ObservableObject {
     @Published var markers = 0
     @Published var heartRate = 0
     @Published var dataGapWarning = false
+    @Published var heartStatus = ""
     @Published var live = LiveMotion.Snapshot()
     @Published var recordings: [URL] = []
     @Published var bandFilter: String {
@@ -112,6 +113,7 @@ final class RecorderModel: ObservableObject {
         await heartWriter?.finish()
         heartWriter = nil
         heartRate = 0
+        heartStatus = ""
         if let w = writer {
             await w.finish()
             samples = await w.total
@@ -147,6 +149,12 @@ final class RecorderModel: ObservableObject {
                 self?.live = snap
             }
         }
+    }
+
+    /// Re-sends the band's "heart rate on" command (0x03 with the enable argument).
+    /// Safe to repeat: the argument switches heart rate on, it does not toggle it.
+    private func requestHeartRate() {
+        client.sendRawCommand(0x03, arguments: Data([0x01, 0x01, 0x00, 0x00, 0x00]))
     }
 
     // MARK: Connection
@@ -193,12 +201,32 @@ final class RecorderModel: ObservableObject {
     private func startMonitor() {
         monitorTask = Task { [weak self] in
             var lastRestart = Date()
+            var lastHeartRequest = Date()
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 guard let self, let w = self.writer else { continue }
                 self.samples = await w.total
                 self.rate = await w.rate
-                if let hw = self.heartWriter { self.heartRate = await hw.lastHeartRate }
+                if let hw = self.heartWriter {
+                    let lastHeart = await hw.lastHeartAt
+                    let lastPacket = await hw.lastPacketAt
+                    let since = self.startedAt ?? Date()
+                    let heartAge = Date().timeIntervalSince(lastHeart ?? since)
+                    let lastRate = await hw.lastHeartRate
+                    self.heartRate = heartAge < 10 ? lastRate : 0
+                    if heartAge < 10 {
+                        self.heartStatus = ""
+                    } else if let lastPacket, Date().timeIntervalSince(lastPacket) < 10 {
+                        self.heartStatus = "Band sends no heart reading. Tighten the strap so the sensor touches skin."
+                    } else {
+                        self.heartStatus = "Waiting for heart rate…"
+                    }
+                    // Ask the band again if heart rate has been missing for 15 s.
+                    if heartAge > 15, Date().timeIntervalSince(lastHeartRequest) > 15 {
+                        lastHeartRequest = Date()
+                        self.requestHeartRate()
+                    }
+                }
                 let last = await w.lastSampleAt ?? self.startedAt ?? Date()
                 let silent = Date().timeIntervalSince(last)
                 self.dataGapWarning = silent > 5

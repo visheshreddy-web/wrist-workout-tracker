@@ -32,6 +32,11 @@ struct ContentView: View {
                                 stat(model.heartRate > 0 ? "\(model.heartRate)" : "–", "bpm")
                                 stat("\(model.markers)", "markers")
                             }
+                            if !model.heartStatus.isEmpty {
+                                Label(model.heartStatus, systemImage: "heart.slash")
+                                    .foregroundStyle(.orange).font(.footnote)
+                                    .multilineTextAlignment(.center)
+                            }
                             if model.dataGapWarning {
                                 Label("No data from the band right now", systemImage: "exclamationmark.triangle.fill")
                                     .foregroundStyle(.orange).font(.footnote)

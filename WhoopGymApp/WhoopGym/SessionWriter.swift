@@ -98,6 +98,11 @@ actor HeartWriter {
     let url: URL
     private let handle: FileHandle?
     private(set) var lastHeartRate: Int = 0
+    /// Any heart packet from the band, even one without a reading (no skin contact).
+    private(set) var lastPacketAt: Date?
+    /// Last packet that carried a real heart-rate value.
+    private(set) var lastHeartAt: Date?
+    private(set) var readings = 0
 
     init(for recording: URL) {
         url = recording.deletingPathExtension().appendingPathExtension("heart.csv")
@@ -108,11 +113,14 @@ actor HeartWriter {
     }
 
     func record(_ s: WhoopRealtimeDataSample) {
+        lastPacketAt = Date()
         guard s.heartRate > 0 || s.rrIntervalMs > 0 else { return }
-        lastHeartRate = Int(s.heartRate)
+        if s.heartRate > 0 { lastHeartRate = Int(s.heartRate); lastHeartAt = Date() }
+        readings += 1
         let line = String(format: "%.0f,%d,%d,%u\n", Date().timeIntervalSince1970 * 1000,
                           Int(s.heartRate), Int(s.rrIntervalMs), s.timestampSeconds)
         handle?.write(line.data(using: .utf8)!)
+        if readings % 10 == 0 { try? handle?.synchronize() }
     }
 
     func finish() { try? handle?.synchronize(); try? handle?.close() }
