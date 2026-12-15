@@ -16,6 +16,7 @@ From one 83-minute back-and-biceps session (24 sets, 9 exercises) plus public re
 | Rep counting | within ±1 rep on 89.8% of 1,039 public sets (93 people) | mean absolute error 0.98 reps; personal counts not yet verified |
 | Exercise recognition | 84% on people the model never saw (public data) | a personal model named 21 of 22 sets with each set held out (same-day test) |
 | Live counter in the app | within ±1 of the offline counter on 18 of 22 sets | replayed on the recorded session |
+| Live test on the phone | 10 of 10 reps counted live, heart rate streamed from the band | [demo video and data](samples/2026-12-14-live-set/) |
 
 Still hard: pull-ups vs lat pulldowns (the hands barely move in a pull-up), back extensions, and grouping sets of the same exercise straight from a continuous recording.
 
@@ -27,9 +28,10 @@ Still hard: pull-ups vs lat pulldowns (the hands barely move in a pull-up), back
 | `whoop-recorder/` | macOS command-line recorder and plotting scripts. `Vendor/whoop-ble-swift` is a patched copy of WhoopBLE. |
 | `analysis/` | Set detection, rep counting and exercise classification on recorded sessions (Python). |
 | `datasets/` | Scripts that download and merge public wrist-IMU exercise datasets into one training set. |
+| `samples/` | A short live session (motion, heart rate and a screen recording of the app counting reps). |
 | `health_hr_extract.py` | Pulls heart-rate readings for a time window out of an Apple Health export. |
 
-No recordings, health data or dataset files are included. The scripts download public data from its original source.
+Apart from the short sample session in `samples/`, no recordings, health data or dataset files are included. The scripts download public data from its original source.
 
 ## How it works
 
