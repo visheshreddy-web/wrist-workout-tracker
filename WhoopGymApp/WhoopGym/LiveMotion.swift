@@ -64,9 +64,14 @@ actor LiveMotion {
         repTimes.removeAll()
     }
 
+    /// Starts a new workout from a clean state. The rep clock restarts at zero,
+    /// so the time of the last rep must be cleared too, or a new workout counts
+    /// nothing until it runs longer than the previous one.
     func reset() {
         self.points.removeAll(); repTimes.removeAll(); history.removeAll()
         reps = 0; tick = 0; lastSets.removeAll(); stillSince = nil; moving = false
+        lastRepAt = -10; armed = true; axis = 0
+        acc = [0, 0, 0]; accCount = 0; smooth = [0, 0, 0]
     }
 
     func snapshot() -> Snapshot {
